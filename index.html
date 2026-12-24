@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corona CCP_Covid19 Status</title>
+
+    <link rel="StyleSheet" href="css/theme.default.css">
+    <script src="https://code.jquery.com/jquery-3.5.0.min.js"
+        integrity="sha256-xNzN2a4ltkB44Mc/Jz3pT4iU1cmeR0FkXs4pru/JxaQ=" crossorigin="anonymous"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tablesorter/2.31.3/js/jquery.tablesorter.min.js"></script>
+
+    <script>
+        var nationsList = new XMLHttpRequest();
+        const formatter = new Intl.NumberFormat('en-IN');
+
+        nationsList.open('GET', 'https://api.coronatracker.com/v3/stats/worldometer/topCountry', true);
+        let recoverPercent, deathPercent, curedPercent, deadPercent,activePercent;
+        nationsList.onload = function () {
+            var data = JSON.parse(this.response);
+            if (nationsList.status >= 200 && nationsList.status < 400) {
+                const table = document.getElementById('nationDetails').getElementsByTagName('tbody')[0];
+                data.forEach(CL => {
+                    var row = table.insertRow(-1);
+
+                    // Insert new cells (<td> elements) at the 1st and 2nd position of the "new" <tr> element:
+                    let cell1 = row.insertCell(0);
+                    let cell2 = row.insertCell(1);
+                    let cell3 = row.insertCell(2);
+                    let cell4 = row.insertCell(3);
+                    let cell5 = row.insertCell(4);
+                    let cell6 = row.insertCell(5);
+                    let cell7 = row.insertCell(6);
+                    let cell8 = row.insertCell(7);
+                    let cell9 = row.insertCell(8);
+                    cell1.innerHTML = CL.country + ' - ' + CL.countryCode;
+                    cell2.innerHTML = formatter.format(CL.totalConfirmed);
+                    cell3.innerHTML = formatter.format(CL.activeCases);
+                    activePercent = (CL.activeCases / CL.totalConfirmed) * 100;
+                    cell4.innerHTML = isNaN(activePercent) ? '0' : activePercent.toFixed(2) + ' %';
+                    cell5.innerHTML = formatter.format(CL.totalRecovered);
+                    recoverPercent = (CL.totalRecovered / CL.totalConfirmed) * 100;
+                    curedPercent = isNaN(recoverPercent) ? '0' : recoverPercent.toFixed(2) + ' %';
+                    cell6.innerHTML = curedPercent;
+                    cell7.innerHTML = formatter.format(CL.totalDeaths);
+                    deathPercent = (CL.totalDeaths / CL.totalConfirmed) * 100;
+                    deadPercent = isNaN(deathPercent) ? '0' : deathPercent.toFixed(2) + ' %';
+                    cell8.innerHTML = deadPercent;
+                    cell9.innerHTML = CL.dailyConfirmed;
+                })
+                $("#nationDetails").trigger("update");
+                var sorting = [
+                    [1, 1]
+                ];
+                $("#nationDetails").trigger("sorton", [sorting]);
+            } else {
+                console.log('error');
+            }
+
+        }
+        nationsList.send();
+        var globeList = new XMLHttpRequest();
+        globeList.open('GET', 'https://api.coronatracker.com/v3/stats/worldometer/global', true);
+        globeList.onload = function () {
+            var globeData = JSON.parse(this.response);
+            let grec, gdeth, gact;
+            if (globeList.status >= 200 && globeList.status < 400) {
+                document.getElementById('wconf').innerHTML += formatter.format(globeData
+                    .totalConfirmed);
+                grec = (globeData.totalRecovered / globeData.totalConfirmed) * 100;
+                document.getElementById('wrec').innerHTML += formatter.format(globeData
+                    .totalRecovered) + '<sup>' + grec.toFixed(2) + '% <sup>';
+                gact = (globeData.totalActiveCases / globeData.totalConfirmed) * 100;
+                document.getElementById('wactiv').innerHTML += formatter.format(globeData
+                    .totalActiveCases) + '<sup>' + gact.toFixed(2) + '% <sup>';
+                gdeth = (globeData.totalDeaths / globeData.totalConfirmed) * 100;
+                document.getElementById('wdeath').innerHTML += formatter.format(globeData.totalDeaths) + '<sup>' +
+                    gdeth.toFixed(2) + '% </sup>';
+            }
+        }
+        globeList.send();
+    </script>
+</head>
+
+<body>
+    <table style="width: 100%; margin: auto;">
+        <tr>
+            <td style="font-size:x-large;background-color: #D3D3D3;padding:5px; margin: 5px; color: white;">WorldWide
+            </td>
+            <td id="wconf" style="font-size:x-large;background-color: #F0E68C; margin: 5px; padding:5px; color: white;">
+                Confirmed :
+            </td>
+            <td id="wrec" style="font-size:x-large;background-color: #98FB98; margin: 5px; padding:5px; color: white;">
+                Recovered :
+            </td>
+            <td id="wactiv"
+                style="font-size:x-large;background-color: #F08080; margin: 5px; padding:5px; color: white;">Active :
+            </td>
+            <td id="wdeath"
+                style="font-size:x-large;background-color: #7e7e7e; margin: 5px; padding:5px; color: white;">Deaths :
+            </td>
+        </tr>
+    </table>
+    <table id="nationDetails" class="tablesorter">
+        <thead>
+            <tr>
+                <th class="th-sm">Country </th>
+                <th class="th-sm">Total Infected</th>
+                <th class="th-sm">Active Cases</th>
+                <th class="th-sm">Active %</th>
+                <th class="th-sm">Cured</th>
+                <th class="th-sm">Cured %</th>
+                <th class="th-sm">Total Deaths</th>
+                <th class="th-sm">Death %</th>
+                <th class="th-sm">Daily Confirmed</th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+
+    <script>
+        $(function () {
+            $("#nationDetails").tablesorter();
+        });
+    </script>
+</body>
+
+</html>
